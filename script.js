@@ -249,96 +249,165 @@ function renderQrCode(url) {
 }
 
 function downloadQrWithQuietZone() {
-  if (!currentGreeting) return;
-
-  const canvas = qrContainer.querySelector("canvas");
-  const img = qrContainer.querySelector("img");
-  const quietZone = 20;
-
-  const filename = sanitizeFilename(currentGreeting.name);
-
-  if (canvas) {
-    const out = document.createElement("canvas");
-
-    out.width = canvas.width + quietZone * 2;
-    out.height = canvas.height + quietZone * 2;
-
-    const ctx = out.getContext("2d");
-
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, out.width, out.height);
-    ctx.drawImage(canvas, quietZone, quietZone);
-
-    triggerDownload(out.toDataURL("image/png"), filename);
-    setStatus(actionMessage, "Your QR code has been downloaded!", "success");
+  if (!currentGreeting) {
+    alert("Please generate a greeting first!");
     return;
   }
 
-  if (img && img.src) {
-    const tempImg = new Image();
+  const qrCanvas = qrContainer.querySelector("canvas");
+  const qrImg = qrContainer.querySelector("img");
 
-    tempImg.onload = () => {
-      const out = document.createElement("canvas");
+  if (qrCanvas) {
+    createPremiumQrPoster(qrCanvas);
+    return;
+  }
 
-      out.width = tempImg.naturalWidth + quietZone * 2;
-      out.height = tempImg.naturalHeight + quietZone * 2;
+  if (qrImg && qrImg.src) {
+    const image = new Image();
 
-      const ctx = out.getContext("2d");
-
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, out.width, out.height);
-      ctx.drawImage(tempImg, quietZone, quietZone);
-
-      triggerDownload(out.toDataURL("image/png"), filename);
-      setStatus(actionMessage, "Your QR code has been downloaded!", "success");
+    image.onload = () => {
+      createPremiumQrPoster(image);
     };
 
-    tempImg.onerror = () => {
-      triggerDownload(img.src, filename);
-      setStatus(actionMessage, "Your QR code has been downloaded!", "success");
+    image.onerror = () => {
+      alert("QR image could not load. Please try again.");
     };
 
-    tempImg.src = img.src;
+    image.src = qrImg.src;
     return;
   }
 
-  setStatus(actionMessage, "No QR code available to download yet.", "error");
+  alert("QR code not found. Please generate it again.");
 }
 
-function triggerDownload(href, filename) {
-  const link = document.createElement("a");
+function createPremiumQrPoster(qrSource) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1350;
 
-  link.href = href;
-  link.download = filename;
+  const ctx = canvas.getContext("2d");
 
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-}
-
-// Clipboard helper
-async function copyTextToClipboard(text) {
-  if (navigator.clipboard && window.isSecureContext) {
-    await navigator.clipboard.writeText(text);
+  if (!ctx) {
+    alert("Your browser cannot create the poster.");
     return;
   }
 
-  const helper = document.createElement("textarea");
+  // Background
+  const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+  bg.addColorStop(0, "#030712");
+  bg.addColorStop(0.5, "#14264a");
+  bg.addColorStop(1, "#020617");
 
-  helper.value = text;
-  helper.setAttribute("readonly", "");
-  helper.style.position = "fixed";
-  helper.style.left = "-9999px";
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1080, 1350);
 
-  document.body.appendChild(helper);
-  helper.select();
+  // Decorative glow
+  const glow = ctx.createRadialGradient(
+    540, 700, 50,
+    540, 700, 650
+  );
 
-  const ok = document.execCommand("copy");
-  document.body.removeChild(helper);
+  glow.addColorStop(0, "rgba(59,130,246,0.3)");
+  glow.addColorStop(1, "rgba(0,0,0,0)");
 
-  if (!ok) {
-    throw new Error("Copy failed");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, 1080, 1350);
+
+  // Gold borders
+  ctx.strokeStyle = "#E8C66E";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(35, 35, 1010, 1280);
+
+  ctx.strokeStyle = "rgba(232,198,110,0.4)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(52, 52, 976, 1246);
+
+  // Stars
+  for (let i = 0; i < 65; i++) {
+    const x = Math.random() * 1080;
+    const y = Math.random() * 1350;
+
+    ctx.fillStyle = i % 2 ? "#E8C66E" : "#93C5FD";
+    ctx.globalAlpha = Math.random() * 0.7 + 0.3;
+
+    ctx.beginPath();
+    ctx.arc(x, y, Math.random() * 3 + 1, 0, Math.PI * 2);
+    ctx.fill();
   }
+
+  ctx.globalAlpha = 1;
+
+  // Heading
+  ctx.textAlign = "center";
+
+  ctx.fillStyle = "#E8C66E";
+  ctx.font = "bold 28px Arial";
+  ctx.fillText("✦ A SPECIAL WISH FOR YOU ✦", 540, 150);
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "bold 76px Georgia";
+  ctx.fillText("HAPPY NEW YEAR", 540, 270);
+
+  ctx.fillStyle = "#E8C66E";
+  ctx.font = "bold 130px Georgia";
+  ctx.fillText("2027", 540, 410);
+
+  // QR card
+  ctx.fillStyle = "#FFFFFF";
+  ctx.fillRect(240, 490, 600, 600);
+
+  ctx.strokeStyle = "#E8C66E";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(240, 490, 600, 600);
+
+  // QR code
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(qrSource, 295, 545, 490, 490);
+  ctx.imageSmoothingEnabled = true;
+
+  // Recipient
+  const name = String(
+    currentGreeting.name || "YOUR FRIEND"
+  ).trim().toUpperCase();
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = "bold 34px Arial";
+  ctx.fillText(`A SPECIAL WISH FOR ${name}`, 540, 1160, 900);
+
+  // Scan text
+  ctx.fillStyle = "#E8C66E";
+  ctx.font = "bold 26px Arial";
+  ctx.fillText("SCAN TO OPEN YOUR PERSONAL GREETING", 540, 1220);
+
+  ctx.fillStyle = "#CBD5E1";
+  ctx.font = "22px Arial";
+  ctx.fillText(
+    "Made with love  •  Share happiness  •  Welcome 2027",
+    540,
+    1270
+  );
+
+  // Download
+  canvas.toBlob(function(blob) {
+    if (!blob) {
+      alert("Poster download failed!");
+      return;
+    }
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "New-Year-2027-QR-" +
+      name.replace(/[^a-z0-9]/gi, "-") + ".png";
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+
+  }, "image/png");
 }
 
 // Dashboard result display
