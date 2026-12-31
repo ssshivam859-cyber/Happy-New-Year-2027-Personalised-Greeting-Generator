@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy New Year 2027 — Personalised Greeting Generator</title>
+  <meta
+    name="description"
+    content="Create personalised Happy New Year 2027 greeting links and unique QR codes for friends, family, colleagues, teachers, and clients."
+  >
+  <link rel="stylesheet" href="style.css">
+  <script
+    src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+    crossorigin="anonymous"
+    defer
+  ></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <canvas id="sparkleCanvas" aria-hidden="true"></canvas>
+
+  <div class="container">
+    <header class="site-header">
+      <a class="logo" href="./" id="homeLink" aria-label="New Year 2027 Greeting Generator Home">
+        NEW YEAR <span>2027</span>
+      </a>
+      <div class="badge" id="headerBadge">GREETING &amp; QR STUDIO</div>
+    </header>
+
+    <!-- Sender Dashboard View -->
+    <main id="dashboardView" class="card" aria-labelledby="dashboardTitle">
+      <div class="hero-icon" aria-hidden="true">✨</div>
+      <h1 id="dashboardTitle">Personalised <span>Greeting Generator</span></h1>
+      <p class="subtitle">
+        Create a unique Happy New Year 2027 link and scannable QR code for every person you want to celebrate.
+      </p>
+
+      <form id="greetingForm" novalidate>
+        <div class="field">
+          <label for="recipientName">RECIPIENT'S NAME</label>
+          <input
+            type="text"
+            id="recipientName"
+            name="recipientName"
+            placeholder="e.g. Rahul Sharma"
+            maxlength="60"
+            autocomplete="off"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="relationship">RELATIONSHIP</label>
+          <div class="select-wrap">
+            <select id="relationship" name="relationship">
+              <option value="Friend">Friend</option>
+              <option value="Family">Family</option>
+              <option value="Relative">Relative</option>
+              <option value="Teacher">Teacher</option>
+              <option value="Colleague">Colleague</option>
+              <option value="Client">Client</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" id="generateBtn" class="btn btn-primary">
+          Generate Personalised Greeting ✨
+        </button>
+      </form>
+
+      <p id="formMessage" class="status-message" role="status" aria-live="polite"></p>
+
+      <!-- Generated Output Panel -->
+      <section id="resultSection" class="result-section hidden" aria-labelledby="resultHeading">
+        <div class="result-header">
+          <span class="pill" id="resultRelationship">Friend</span>
+          <h2 id="resultHeading">Ready to Share</h2>
+          <p class="unique-id-label">Greeting ID: <code id="resultId"></code></p>
+        </div>
+
+        <div class="result-grid">
+          <div class="qr-panel">
+            <p class="panel-label">UNIQUE QR CODE</p>
+            <div id="qrcode" class="qr-frame" aria-label="QR code for personalised greeting link"></div>
+            <p id="qrFallback" class="qr-fallback hidden" role="alert"></p>
+            <button type="button" id="downloadBtn" class="btn btn-secondary">
+              Download QR Code ↓
+            </button>
+          </div>
+
+          <div class="preview-panel">
+            <p class="panel-label">GREETING PREVIEW</p>
+            <div class="mini-greeting">
+              <h3 id="previewTitle"></h3>
+              <p id="previewMessage"></p>
+            </div>
+
+            <div class="link-box">
+              <label for="generatedUrl">PERSONALISED LINK</label>
+              <div class="link-row">
+                <input type="text" id="generatedUrl" readonly>
+                <button type="button" id="copyBtn" class="btn btn-outline">Copy</button>
+              </div>
+              <p id="localFileNote" class="local-note hidden">
+                You are previewing from a local file. Host these files online so scanned QR codes open on any phone.
+              </p>
+            </div>
+
+            <div class="share-actions">
+              <a id="whatsappBtn" class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer">
+                Share on WhatsApp
+              </a>
+              <a id="openGreetingBtn" class="btn btn-outline" href="./">
+                Open Greeting Page ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <p id="actionMessage" class="status-message" role="status" aria-live="polite"></p>
+
+        <button type="button" id="newGreetingBtn" class="btn btn-ghost">
+          + Create Greeting for Another Person
+        </button>
+      </section>
+
+      <!-- Saved History for Unlimited Greetings -->
+      <section id="historySection" class="history-section hidden" aria-labelledby="historyTitle">
+        <div class="history-header">
+          <div>
+            <p class="panel-label">GENERATED GREETINGS</p>
+            <h2 id="historyTitle">Saved Recipients (<span id="historyCount">0</span>)</h2>
+          </div>
+          <button type="button" id="clearHistoryBtn" class="btn-link">Clear List</button>
+        </div>
+        <ul id="historyList" class="history-list"></ul>
+      </section>
+    </main>
+
+    <!-- Recipient Greeting View -->
+    <main id="greetingView" class="card greeting-card hidden" aria-live="polite">
+      <div class="year-badge reveal" style="--delay: 0.05s">
+        <span aria-hidden="true">🎆</span> NEW YEAR 2027
+      </div>
+
+      <p class="relationship-tag reveal" id="greetingRelTag" style="--delay: 0.15s"></p>
+
+      <h1 id="greetingHeadline" class="greeting-headline reveal" style="--delay: 0.28s"></h1>
+
+      <div class="divider reveal" style="--delay: 0.42s" aria-hidden="true"></div>
+
+      <div class="greeting-body reveal" id="greetingBody" style="--delay: 0.55s"></div>
+
+      <div class="greeting-signature reveal" style="--delay: 0.7s">
+        <span class="sig-line">Warm wishes for a bright 2027</span>
+      </div>
+
+      <div class="greeting-actions reveal" style="--delay: 0.85s">
+        <button type="button" id="replayBtn" class="btn btn-secondary">
+          ✨ Celebrate Again
+        </button>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      HAPPY NEW YEAR 2027 • MADE WITH CARE
+    </footer>
+  </div>
+</body>
+</html>
